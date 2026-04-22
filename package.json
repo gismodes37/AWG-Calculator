@@ -1,0 +1,21 @@
+{
+    "name": "calculadora-awg",
+    "version": "1.0.0",
+    "description": "Calculadora AWG - Selector y Análisis de Cables Eléctricos",
+    "main": "frontend/index.html",
+    "scripts": {
+        "start": "cd frontend && python -m http.server 8080",
+        "backend": "cd backend && python manage.py runserver",
+        "cap:init": "npx cap init \"Calculadora AWG\" com.awg.calculator --web-dir frontend",
+        "cap:add": "npx cap add android",
+        "cap:sync": "npx cap sync",
+        "cap:open": "npx cap open android"
+    },
+    "dependencies": {
+        "@capacitor/core": "^6.0.0",
+        "@capacitor/cli": "^6.0.0",
+        "@capacitor/android": "^6.0.0"
+    },
+    "author": "AWG Calculator",
+    "license": "MIT"
+}

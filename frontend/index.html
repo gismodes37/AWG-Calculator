@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora AWG — Selector y Análisis de Cables Eléctricos</title>
+    <meta name="description" content="Herramienta profesional para selección y análisis de cables eléctricos según el estándar AWG. Calcula caída de tensión y obtén recomendaciones automáticas.">
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0D0D0D">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <!-- ══════════════════════════════════════════
+         NAVBAR
+         ══════════════════════════════════════════ -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNavbar">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+                <div class="brand-icon">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <div>
+                    <span class="brand-title">AWG Calculator</span>
+                    <span class="brand-subtitle d-none d-sm-block">Selector de Cables Eléctricos</span>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                <!-- Estado de conexión -->
+                <div class="connection-badge" id="connectionBadge">
+                    <i class="bi bi-wifi"></i>
+                    <span class="d-none d-sm-inline">Online</span>
+                </div>
+
+                <!-- Botón de ajustes (mobile) -->
+                <button class="btn btn-sm btn-outline-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#settingsOffcanvas">
+                    <i class="bi bi-gear"></i>
+                </button>
+
+                <!-- Switches (desktop) -->
+                <div class="d-none d-lg-flex align-items-center gap-3">
+                    <div class="form-check form-switch switch-custom">
+                        <input class="form-check-input" type="checkbox" id="switchMetric" checked>
+                        <label class="form-check-label" for="switchMetric">
+                            <span class="switch-label">Métrico</span>
+                        </label>
+                    </div>
+                    <div class="form-check form-switch switch-custom">
+                        <input class="form-check-input" type="checkbox" id="switchTechnical">
+                        <label class="form-check-label" for="switchTechnical">
+                            <span class="switch-label">Modo Técnico</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══════════════════════════════════════════
+         OFFCANVAS AJUSTES (Mobile)
+         ══════════════════════════════════════════ -->
+    <div class="offcanvas offcanvas-end offcanvas-dark" tabindex="-1" id="settingsOffcanvas">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title"><i class="bi bi-gear me-2"></i>Ajustes</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="mb-4">
+                <label class="settings-label">Sistema de Unidades</label>
+                <div class="form-check form-switch switch-custom mt-2">
+                    <input class="form-check-input" type="checkbox" id="switchMetricMobile" checked>
+                    <label class="form-check-label" for="switchMetricMobile">Métrico (mm, m)</label>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="settings-label">Visualización</label>
+                <div class="form-check form-switch switch-custom mt-2">
+                    <input class="form-check-input" type="checkbox" id="switchTechnicalMobile">
+                    <label class="form-check-label" for="switchTechnicalMobile">Modo Técnico</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         CONTENIDO PRINCIPAL
+         ══════════════════════════════════════════ -->
+    <main class="main-content">
+
+        <!-- ── Barra de estadísticas rápidas ── -->
+        <section class="stats-bar" id="statsBar">
+            <div class="container-fluid px-3 px-lg-4">
+                <div class="row g-3">
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="bi bi-rulers"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statCalibre">10</span>
+                                <span class="stat-label">Calibre AWG</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="bi bi-circle"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statDiameter">2.588 mm</span>
+                                <span class="stat-label">Diámetro</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="bi bi-lightning-charge"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statCurrent">30 A</span>
+                                <span class="stat-label">Corriente Máx</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="bi bi-activity"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="statResistance">3.277</span>
+                                <span class="stat-label">mΩ/m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Navegación por tabs ── -->
+        <div class="container-fluid px-3 px-lg-4 mt-4">
+            <ul class="nav nav-pills nav-custom mb-4" id="mainTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-consulta" data-bs-toggle="pill"
+                            data-bs-target="#panel-consulta" type="button" role="tab">
+                        <i class="bi bi-search me-2"></i>
+                        <span>Consulta AWG</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-caida" data-bs-toggle="pill"
+                            data-bs-target="#panel-caida" type="button" role="tab">
+                        <i class="bi bi-graph-down-arrow me-2"></i>
+                        <span>Caída de Tensión</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-selector" data-bs-toggle="pill"
+                            data-bs-target="#panel-selector" type="button" role="tab">
+                        <i class="bi bi-bullseye me-2"></i>
+                        <span>Selector de Cable</span>
+                    </button>
+                </li>
+            </ul>
+
+            <!-- ══════════════════════════════════════════
+                 TAB 1: CONSULTA AWG
+                 ══════════════════════════════════════════ -->
+            <div class="tab-content" id="mainTabContent">
+                <div class="tab-pane fade show active" id="panel-consulta" role="tabpanel">
+
+                    <!-- Selector Slider + Dropdown -->
+                    <div class="card card-custom mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title-custom">
+                                <i class="bi bi-sliders me-2"></i>Seleccionar Calibre AWG
+                            </h5>
+
+                            <!-- Toggle: AWG Slider vs mm² Input -->
+                            <div class="selector-mode-toggle" id="selectorModeToggle">
+                                <button class="mode-btn active" data-mode="awg" id="btnModeAwg">
+                                    <i class="bi bi-sliders2"></i>
+                                    <span>Buscar por AWG</span>
+                                </button>
+                                <button class="mode-btn" data-mode="mm" id="btnModeMm">
+                                    <i class="bi bi-rulers"></i>
+                                    <span>Buscar por mm²</span>
+                                </button>
+                            </div>
+
+                            <!-- Panel: AWG Slider + Dropdown -->
+                            <div class="awg-slider-panel" id="awgSliderPanel">
+                                <div class="row align-items-end g-3">
+                                    <div class="col-12 col-md-8">
+                                        <label class="form-label-custom">Deslizar para seleccionar</label>
+                                        <div class="slider-container">
+                                            <input type="range" class="form-range range-custom" id="awgSlider"
+                                                   min="0" max="39" value="13" step="1">
+                                            <div class="slider-labels">
+                                                <span>4/0</span>
+                                                <span>10</span>
+                                                <span>20</span>
+                                                <span>36</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-4">
+                                        <label class="form-label-custom" for="awgDropdown">Calibre</label>
+                                        <select class="form-select select-custom" id="awgDropdown">
+                                            <!-- Se llenan dinámicamente -->
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Panel: Búsqueda por milímetros -->
+                            <div class="mm-search-panel" id="mmSearchPanel">
+                                <p class="form-description">
+                                    Ingresa el diámetro o sección transversal del cable y te mostraré el equivalente AWG más cercano.
+                                </p>
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label-custom" for="mmDiameter">Diámetro (mm)</label>
+                                        <div class="mm-input-group">
+                                            <input type="number" class="form-control input-custom" id="mmDiameter"
+                                                   placeholder="Ej: 2.588" min="0.01" step="0.001">
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label-custom" for="mmArea">Sección (mm²)</label>
+                                        <div class="mm-input-group">
+                                            <input type="number" class="form-control input-custom" id="mmArea"
+                                                   placeholder="Ej: 5.261" min="0.01" step="0.001">
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary-custom w-100 mt-3" id="btnSearchMm">
+                                    <i class="bi bi-search me-2"></i>Buscar Equivalente AWG
+                                </button>
+
+                                <!-- Resultado de búsqueda por mm -->
+                                <div class="mm-result" id="mmResult" style="display:none;">
+                                    <div class="mm-result-title">Equivalente encontrado</div>
+                                    <div class="mm-result-row">
+                                        <span class="mm-result-label">Calibre AWG</span>
+                                        <span class="mm-result-value match" id="mmResultAwg">—</span>
+                                    </div>
+                                    <div class="mm-result-row">
+                                        <span class="mm-result-label">Diámetro real</span>
+                                        <span class="mm-result-value" id="mmResultDiameter">—</span>
+                                    </div>
+                                    <div class="mm-result-row">
+                                        <span class="mm-result-label">Sección real</span>
+                                        <span class="mm-result-value" id="mmResultArea">—</span>
+                                    </div>
+                                    <div class="mm-result-row">
+                                        <span class="mm-result-label">Coincidencia</span>
+                                        <span class="mm-result-value" id="mmResultMatch">—</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Cards de información -->
+                    <div class="row g-3">
+                        <!-- Propiedades Físicas -->
+                        <div class="col-12 col-md-4">
+                            <div class="card card-custom card-info" id="cardPhysical">
+                                <div class="card-header-custom">
+                                    <i class="bi bi-rulers"></i>
+                                    <span>Propiedades Físicas</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="info-row">
+                                        <span class="info-label">Diámetro</span>
+                                        <span class="info-value" id="infoDiameter">2.588 mm</span>
+                                    </div>
+                                    <div class="info-row technical-field" style="display:none;">
+                                        <span class="info-label">Diámetro (in)</span>
+                                        <span class="info-value" id="infoDiameterInch">0.1019 in</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Área</span>
+                                        <span class="info-value" id="infoArea">5.261 mm²</span>
+                                    </div>
+                                    <div class="info-row technical-field" style="display:none;">
+                                        <span class="info-label">Área (kcmil)</span>
+                                        <span class="info-value" id="infoAreaKcmil">10.38 kcmil</span>
+                                    </div>
+                                    <!-- Visualización del cable -->
+                                    <div class="cable-visual mt-3" id="cableVisual">
+                                        <div class="cable-circle" id="cableCircle"></div>
+                                        <span class="cable-scale-label" id="cableScaleLabel">Escala visual</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Propiedades Eléctricas -->
+                        <div class="col-12 col-md-4">
+                            <div class="card card-custom card-info" id="cardElectrical">
+                                <div class="card-header-custom electrical">
+                                    <i class="bi bi-lightning-charge"></i>
+                                    <span>Propiedades Eléctricas</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="info-row">
+                                        <span class="info-label">Resistencia</span>
+                                        <span class="info-value" id="infoResistance">3.277 mΩ/m</span>
+                                    </div>
+                                    <div class="info-row technical-field" style="display:none;">
+                                        <span class="info-label">Resistencia (ft)</span>
+                                        <span class="info-value" id="infoResistanceFt">0.9989 mΩ/ft</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Corriente Máx</span>
+                                        <span class="info-value highlight" id="infoMaxCurrent">30 A</span>
+                                    </div>
+                                    <!-- Barra de capacidad de corriente -->
+                                    <div class="current-bar mt-3">
+                                        <div class="progress progress-custom">
+                                            <div class="progress-bar" id="currentProgressBar"
+                                                 role="progressbar" style="width: 13%"></div>
+                                        </div>
+                                        <div class="current-scale">
+                                            <span>0 A</span>
+                                            <span>230 A</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Frecuencia -->
+                        <div class="col-12 col-md-4">
+                            <div class="card card-custom card-info" id="cardFrequency">
+                                <div class="card-header-custom frequency">
+                                    <i class="bi bi-soundwave"></i>
+                                    <span>Frecuencia Máxima</span>
+                                </div>
+                                <div class="card-body text-center">
+                                    <div class="frequency-display">
+                                        <span class="frequency-value" id="infoFrequency">1200 Hz</span>
+                                        <span class="frequency-note">Profundidad de piel 100%</span>
+                                    </div>
+                                    <!-- Onda visual -->
+                                    <div class="wave-visual mt-3">
+                                        <svg viewBox="0 0 200 60" class="wave-svg" id="waveSvg">
+                                            <path d="" class="wave-path" id="wavePath"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabla completa (modo técnico) -->
+                    <div class="card card-custom mt-4 technical-field" style="display:none;" id="fullTable">
+                        <div class="card-body">
+                            <h5 class="card-title-custom">
+                                <i class="bi bi-table me-2"></i>Tabla Completa AWG
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-custom" id="awgTable">
+                                    <thead>
+                                        <tr>
+                                            <th>AWG</th>
+                                            <th>Diámetro</th>
+                                            <th>Área</th>
+                                            <th>Resistencia</th>
+                                            <th>Corriente</th>
+                                            <th>Frecuencia</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="awgTableBody">
+                                        <!-- Se llena dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════
+                     TAB 2: CAÍDA DE TENSIÓN
+                     ══════════════════════════════════════════ -->
+                <div class="tab-pane fade" id="panel-caida" role="tabpanel">
+                    <div class="row g-4">
+                        <!-- Formulario -->
+                        <div class="col-12 col-lg-5">
+                            <div class="card card-custom">
+                                <div class="card-body">
+                                    <h5 class="card-title-custom">
+                                        <i class="bi bi-calculator me-2"></i>Calcular Caída de Tensión
+                                    </h5>
+
+                                    <!-- Tipo de Circuito -->
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="vdCircuitType">Tipo de Circuito</label>
+                                        <select class="form-select select-custom" id="vdCircuitType">
+                                            <option value="dc" selected>⎓ Corriente Continua (DC)</option>
+                                            <option value="ac_mono">∿ AC Monofásico</option>
+                                            <option value="ac_tri">∿ AC Trifásico</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Fórmula interactiva con tooltip -->
+                                    <div class="formula-interactive" id="vdFormulaContainer">
+                                        <div class="formula-display" id="vdFormulaDisplay">
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            <span>Fórmula:</span>
+                                            <code id="vdFormulaCode">Vd = (2 × L × I × R) / 1000</code>
+                                            <i class="bi bi-question-circle formula-help-icon"></i>
+                                        </div>
+                                        <div class="formula-tooltip" id="vdFormulaTooltip">
+                                            <div class="formula-tooltip-header">
+                                                <i class="bi bi-calculator-fill me-2"></i>
+                                                <span id="vdTooltipTitle">Caída de Tensión — DC</span>
+                                            </div>
+                                            <div class="formula-tooltip-formula" id="vdTooltipFormula">
+                                                Vd = (2 × L × I × R) / 1000
+                                            </div>
+                                            <div class="formula-tooltip-divider"></div>
+                                            <div class="formula-tooltip-vars" id="vdTooltipVars">
+                                                <div class="formula-var-row">
+                                                    <span class="formula-var-symbol">Vd</span>
+                                                    <span class="formula-var-desc">= Caída de tensión (Voltios)</span>
+                                                </div>
+                                                <div class="formula-var-row">
+                                                    <span class="formula-var-symbol">2</span>
+                                                    <span class="formula-var-desc">= Ida y vuelta del conductor</span>
+                                                </div>
+                                                <div class="formula-var-row">
+                                                    <span class="formula-var-symbol">L</span>
+                                                    <span class="formula-var-desc">= Longitud del cable (metros)</span>
+                                                </div>
+                                                <div class="formula-var-row">
+                                                    <span class="formula-var-symbol">I</span>
+                                                    <span class="formula-var-desc">= Corriente eléctrica (Amperios)</span>
+                                                </div>
+                                                <div class="formula-var-row">
+                                                    <span class="formula-var-symbol">R</span>
+                                                    <span class="formula-var-desc">= Resistencia del conductor (mΩ/m)</span>
+                                                </div>
+                                            </div>
+                                            <div class="formula-tooltip-divider"></div>
+                                            <div class="formula-tooltip-note" id="vdTooltipNote">
+                                                <i class="bi bi-lightbulb me-1"></i>
+                                                En DC se usa factor 2 (ida y vuelta). Se divide entre 1000 para convertir mΩ a Ω.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="vdAwg">Calibre AWG</label>
+                                        <select class="form-select select-custom" id="vdAwg"></select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="vdVoltage">
+                                            Voltaje Nominal (V)
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="vdVoltage"
+                                               placeholder="220" min="1" step="1" value="220">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="vdCurrent">
+                                            Corriente (A)
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="vdCurrent"
+                                               placeholder="15" min="0.1" step="0.1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="vdLength">
+                                            Longitud del Cable (m)
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="vdLength"
+                                               placeholder="30" min="0.1" step="0.1">
+                                    </div>
+
+                                    <!-- Factor de potencia (solo AC) -->
+                                    <div class="mb-3" id="vdPowerFactorGroup" style="display:none;">
+                                        <label class="form-label-custom" for="vdPowerFactor">
+                                            Factor de Potencia (cos φ)
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="vdPowerFactor"
+                                               placeholder="0.85" min="0.01" max="1" step="0.01" value="0.85">
+                                        <small class="form-text text-muted">Valor típico: 0.80 – 0.95</small>
+                                    </div>
+
+                                    <button class="btn btn-primary-custom w-100" id="btnCalculateVd">
+                                        <i class="bi bi-calculator me-2"></i>Calcular
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resultados -->
+                        <div class="col-12 col-lg-7">
+                            <div class="card card-custom" id="vdResultCard" style="display:none;">
+                                <div class="card-body">
+                                    <h5 class="card-title-custom">
+                                        <i class="bi bi-graph-down-arrow me-2"></i>Resultado
+                                    </h5>
+
+                                    <!-- Valor principal -->
+                                    <div class="result-hero" id="vdResultHero">
+                                        <div class="result-big-value" id="vdResultValue">0.00 V</div>
+                                        <div class="result-big-label">Caída de Tensión</div>
+                                    </div>
+
+                                    <!-- Porcentaje con barra -->
+                                    <div class="result-percent-bar mt-4">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="result-label">Porcentaje de Caída</span>
+                                            <span class="result-percent-value" id="vdPercentValue">0.00%</span>
+                                        </div>
+                                        <div class="progress progress-custom progress-lg">
+                                            <div class="progress-bar" id="vdPercentBar"
+                                                 role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                        <div class="vd-thresholds mt-1">
+                                            <span class="threshold ok">≤3% Óptimo</span>
+                                            <span class="threshold warn">3-5% Advertencia</span>
+                                            <span class="threshold danger">>5% Peligro</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Estado -->
+                                    <div class="result-status mt-4" id="vdStatus">
+                                        <div class="status-badge" id="vdStatusBadge">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            <span id="vdStatusText">Aceptable</span>
+                                        </div>
+                                        <p class="status-detail" id="vdStatusDetail"></p>
+                                    </div>
+
+                                    <!-- Detalles del cálculo -->
+                                    <div class="result-details mt-4" id="vdDetails">
+                                        <h6 class="details-title">Detalle del Cálculo</h6>
+                                        <div class="info-row">
+                                            <span class="info-label">Cable</span>
+                                            <span class="info-value" id="vdDetailAwg">—</span>
+                                        </div>
+                                        <div class="info-row">
+                                            <span class="info-label">Resistencia</span>
+                                            <span class="info-value" id="vdDetailResistance">—</span>
+                                        </div>
+                                        <div class="info-row">
+                                            <span class="info-label">Fórmula aplicada</span>
+                                            <span class="info-value" id="vdDetailFormula">—</span>
+                                        </div>
+                                        <div class="info-row">
+                                            <span class="info-label">Tensión entregada</span>
+                                            <span class="info-value" id="vdDetailDelivered">—</span>
+                                        </div>
+                                        <div class="info-row" id="vdDetailCircuitRow">
+                                            <span class="info-label">Tipo de circuito</span>
+                                            <span class="info-value" id="vdDetailCircuit">—</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Placeholder antes de calcular -->
+                            <div class="card card-custom" id="vdPlaceholder">
+                                <div class="card-body text-center py-5">
+                                    <div class="placeholder-icon">
+                                        <i class="bi bi-graph-down-arrow"></i>
+                                    </div>
+                                    <h5 class="placeholder-title">Ingresa los datos</h5>
+                                    <p class="placeholder-text">
+                                        Completa el formulario y presiona "Calcular" para obtener
+                                        el análisis de caída de tensión.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════
+                     TAB 3: SELECTOR DE CABLE
+                     ══════════════════════════════════════════ -->
+                <div class="tab-pane fade" id="panel-selector" role="tabpanel">
+                    <div class="row g-4">
+                        <!-- Formulario -->
+                        <div class="col-12 col-lg-5">
+                            <div class="card card-custom">
+                                <div class="card-body">
+                                    <h5 class="card-title-custom">
+                                        <i class="bi bi-bullseye me-2"></i>Selector Automático
+                                    </h5>
+                                    <p class="form-description">
+                                        Ingresa las condiciones del circuito y te recomendaré el cable adecuado.
+                                    </p>
+
+                                    <!-- Tipo de Circuito -->
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="selCircuitType">Tipo de Circuito</label>
+                                        <select class="form-select select-custom" id="selCircuitType">
+                                            <option value="dc" selected>⎓ Corriente Continua (DC)</option>
+                                            <option value="ac_mono">∿ AC Monofásico</option>
+                                            <option value="ac_tri">∿ AC Trifásico</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="selVoltage">
+                                            Voltaje del Sistema (V)
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="selVoltage"
+                                               placeholder="220" min="1" step="1" value="220">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="selCurrent">
+                                            Corriente (A)
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="selCurrent"
+                                               placeholder="15" min="0.1" step="0.1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="selLength">
+                                            Longitud del Cable (m)
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="selLength"
+                                               placeholder="30" min="0.1" step="0.1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label-custom" for="selMaxDrop">
+                                            % Máximo de Caída Permitido
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="selMaxDrop"
+                                               placeholder="3" min="0.1" max="100" step="0.1" value="3">
+                                    </div>
+
+                                    <!-- Factor de potencia (solo AC) -->
+                                    <div class="mb-3" id="selPowerFactorGroup" style="display:none;">
+                                        <label class="form-label-custom" for="selPowerFactor">
+                                            Factor de Potencia (cos φ)
+                                        </label>
+                                        <input type="number" class="form-control input-custom" id="selPowerFactor"
+                                               placeholder="0.85" min="0.01" max="1" step="0.01" value="0.85">
+                                        <small class="form-text text-muted">Valor típico: 0.80 – 0.95</small>
+                                    </div>
+
+                                    <button class="btn btn-primary-custom w-100" id="btnRecommend">
+                                        <i class="bi bi-bullseye me-2"></i>Recomendar Cable
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resultados -->
+                        <div class="col-12 col-lg-7">
+                            <!-- Recomendación -->
+                            <div class="card card-custom card-recommendation" id="selResultCard" style="display:none;">
+                                <div class="card-body">
+                                    <h5 class="card-title-custom">
+                                        <i class="bi bi-check2-circle me-2"></i>Cable Recomendado
+                                    </h5>
+
+                                    <div class="recommendation-hero">
+                                        <div class="rec-awg-badge" id="recAwgBadge">
+                                            <span class="rec-awg-label">AWG</span>
+                                            <span class="rec-awg-value" id="recAwgValue">—</span>
+                                        </div>
+                                        <div class="rec-details">
+                                            <div class="info-row">
+                                                <span class="info-label">Área</span>
+                                                <span class="info-value" id="recArea">—</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <span class="info-label">Corriente Máx</span>
+                                                <span class="info-value" id="recMaxCurrent">—</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <span class="info-label">Caída de Tensión</span>
+                                                <span class="info-value" id="recVoltageDrop">—</span>
+                                            </div>
+                                            <div class="info-row">
+                                                <span class="info-label">% de Caída</span>
+                                                <span class="info-value highlight" id="recDropPercent">—</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Alternativas -->
+                            <div class="card card-custom mt-3" id="selAlternatives" style="display:none;">
+                                <div class="card-body">
+                                    <h6 class="card-title-custom">
+                                        <i class="bi bi-list-ul me-2"></i>Alternativas
+                                    </h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-custom table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>AWG</th>
+                                                    <th>Área (mm²)</th>
+                                                    <th>Caída (V)</th>
+                                                    <th>Caída (%)</th>
+                                                    <th>Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="selAlternativesBody">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sin resultado -->
+                            <div class="card card-custom" id="selNoResult" style="display:none;">
+                                <div class="card-body text-center py-4">
+                                    <div class="placeholder-icon warning">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+                                    <h5 class="placeholder-title">Sin Recomendación</h5>
+                                    <p class="placeholder-text" id="selNoResultMsg">
+                                        No se encontró un cable AWG que cumpla con los criterios.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Placeholder -->
+                            <div class="card card-custom" id="selPlaceholder">
+                                <div class="card-body text-center py-5">
+                                    <div class="placeholder-icon">
+                                        <i class="bi bi-bullseye"></i>
+                                    </div>
+                                    <h5 class="placeholder-title">Selector Automático</h5>
+                                    <p class="placeholder-text">
+                                        Ingresa los requisitos de tu circuito y el sistema
+                                        recomendará el cable AWG más adecuado.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ══════════════════════════════════════════
+         FOOTER
+         ══════════════════════════════════════════ -->
+    <footer class="app-footer">
+        <div class="container-fluid text-center">
+            <p class="mb-0">
+                <i class="bi bi-lightning-charge-fill text-accent me-1"></i>
+                AWG Calculator &copy; 2026 — Herramienta técnica profesional  —  Soporte Técnico PCSuppor-STG
+            </p>
+        </div>
+    </footer>
+
+    <!-- ══════════════════════════════════════════
+         SCRIPTS
+         ══════════════════════════════════════════ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/selector.js"></script>
+    <script src="js/app.js"></script>
+
+    <!-- Registro de Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registrado:', reg.scope))
+                    .catch(err => console.warn('SW error:', err));
+            });
+        }
+    </script>
+</body>
+</html>

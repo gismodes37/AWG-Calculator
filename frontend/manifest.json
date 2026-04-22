@@ -1,0 +1,20 @@
+{
+    "name": "Calculadora AWG",
+    "short_name": "AWG Calc",
+    "description": "Herramienta profesional para selección y análisis de cables eléctricos AWG",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#F2F2F2",
+    "theme_color": "#0D0D0D",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%230D0D0D'/><text x='96' y='120' font-size='80' text-anchor='middle' fill='%236E8C03'>⚡</text></svg>",
+            "sizes": "192x192",
+            "type": "image/svg+xml"
+        }
+    ],
+    "categories": ["utilities", "productivity"],
+    "lang": "es"
+}
