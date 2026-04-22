@@ -1,5 +1,7 @@
 # Calculadora AWG — Selector y Análisis de Cables Eléctricos
 
+![AWG Calculator Screenshot](assets/screenshot.png)
+
 Una herramienta integral para el cálculo de calibres de cables eléctricos basados en el estándar AWG (American Wire Gauge), diseñada para ingenieros, electricistas y entusiastas del sector eléctrico.
 
 ## 🚀 Características
